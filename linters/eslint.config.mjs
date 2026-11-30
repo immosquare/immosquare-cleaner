@@ -1,5 +1,5 @@
 import js                                from "@eslint/js"
-import preferArrow                       from "eslint-plugin-prefer-arrow"
+import preferArrow                       from "./eslint-plugins/prefer-arrow-functions.mjs"
 import sonarjs                           from "eslint-plugin-sonarjs"
 import unusedImports                     from "eslint-plugin-unused-imports"
 import { alignAssignments, alignImport } from "./eslint-plugins/eslint10-compat.mjs"
