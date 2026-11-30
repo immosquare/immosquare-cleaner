@@ -1,3 +1,11 @@
+## [1.3.4] - 2026-11-30
+
+### Changed
+- ESLint bumped to 10.16, typescript-eslint to 8.74, Prettier to 3.10.1, SonarJS to 4.2.3
+
+### Fixed
+- ESLint `prefer-arrow-functions`: a function that reads its own `arguments` is no longer reported. An arrow function has no `arguments` binding, so rewriting such a function as an arrow broke it, as with the Google tag snippet `function gtag() { dataLayer.push(arguments) }`. Every other plain function is still reported
+
 ## [1.3.3] - 2026-11-11
 
 ### Changed
