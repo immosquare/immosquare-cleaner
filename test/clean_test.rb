@@ -191,6 +191,23 @@ class CleanTest < Test::Unit::TestCase
     assert_match(/\|\| :form/, content)
   end
 
+  def test_negated_comparison_preserved
+    ##============================================================##
+    ## On two Sets, `!(a < b)` means "a is not a proper subset of b".
+    ## Style/InverseMethods would rewrite it as `a >= b` ("a is a
+    ## superset of b"), which is false for two sets sharing no
+    ## element: the condition flips at runtime. Real case: the street
+    ## words comparison of an address search. The negation must
+    ## survive `clean()`.
+    ##============================================================##
+    file_path = File.join(@tmp_dir, "negated_comparison.rb")
+    File.write(file_path, "def padded?(words, other_words)\n  !(other_words < words)\nend\n")
+
+    ImmosquareCleaner.clean(file_path)
+
+    assert_match(/!\(other_words < words\)/, File.read(file_path))
+  end
+
   def test_js_erb_html_in_js_string_not_promoted_to_content_tag
     ##============================================================##
     ## In a .js.erb file, HTML inside a JS string literal must NOT
