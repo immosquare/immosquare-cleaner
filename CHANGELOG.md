@@ -1,3 +1,8 @@
+## [1.3.5] - 2026-12-02
+
+### Fixed
+- RuboCop `Style/InverseMethods` is disabled: its unsafe correction, applied by our `--autocorrect-all`, rewrote `!(a < b)` as `a >= b`, which flips the condition when `<` is not a total order (on two Sets, "not a proper subset" is not "superset")
+
 ## [1.3.4] - 2026-11-30
 
 ### Changed
