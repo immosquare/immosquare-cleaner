@@ -34,7 +34,7 @@ GEM
       uri (>= 0.13.1)
     ast (2.4.3)
     base64 (0.3.0)
-    better_html (2.2.0)
+    better_html (2.2.1)
       actionview (>= 7.0)
       activesupport (>= 7.0)
       ast (~> 2.0)
