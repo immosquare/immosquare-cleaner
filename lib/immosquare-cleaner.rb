@@ -72,13 +72,16 @@ module ImmosquareCleaner
 
     def clean(file_path, origin_path = nil)
       ##============================================================##
-      ## Return if the file is in the exclusion list or is a generator
-      ## template. With `-p`, file_path is a /tmp copy: the template
-      ## check runs on origin_path
+      ## With `-p`, file_path points to a temporary copy: every
+      ## exclusion (project list, lockfiles, minified assets, generator
+      ## templates) is checked against the original path.
       ##============================================================##
+      source_path   = origin_path || file_path
       exclude_files = configuration.exclude_files.map {|file| File.join(Dir.pwd, file) }
-      return if exclude_files.include?(file_path)
-      return if DirectoryCleaner.generator_template?(File.dirname(origin_path || file_path).split("/"))
+      return if exclude_files.include?(source_path)
+      return if DirectoryCleaner::EXCLUDED_FILES.include?(File.basename(source_path))
+      return if source_path.end_with?(*DirectoryCleaner::EXCLUDED_SUFFIXES)
+      return if DirectoryCleaner.generator_template?(File.dirname(source_path).split("/"))
 
       begin
         processor = processor_for(file_path)
