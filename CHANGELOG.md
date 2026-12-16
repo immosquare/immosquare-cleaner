@@ -1,3 +1,12 @@
+## [1.3.6] - 2026-12-16
+
+### Changed
+- ESLint bumped to 10.17, typescript-eslint to 8.76, Prettier to 3.10.3
+
+### Fixed
+- Single-file cleaning (direct call, `-p`, `--hook`) skips npm and pnpm lockfiles and minified assets (`.min.js`, `.min.css`), as directory cleaning already did
+- `-p`: files listed in `exclude_files` are skipped. The list was compared to the temporary copy, so an excluded file was still cleaned and overwritten
+
 ## [1.3.5] - 2026-12-02
 
 ### Fixed
