@@ -208,6 +208,24 @@ class CleanTest < Test::Unit::TestCase
     assert_match(/!\(other_words < words\)/, File.read(file_path))
   end
 
+  def test_reject_nil_on_pairs_preserved
+    ##============================================================##
+    ## On an array of pairs, `reject {|a, b| b.nil? }` drops
+    ## `[1, nil]` while `compact` keeps it. Style/CollectionCompact
+    ## assumes a Hash and would swap one for the other, letting nils
+    ## through at runtime. Real case: the departures of merged
+    ## transit stops. Both block forms must survive `clean()`.
+    ##============================================================##
+    file_path = File.join(@tmp_dir, "reject_nil_pairs.rb")
+    File.write(file_path, "known = pairs.reject {|_id, count| count.nil? }\nkept = pairs.select {|_id, count| !count.nil? }\n")
+
+    ImmosquareCleaner.clean(file_path)
+    content = File.read(file_path)
+
+    assert_match(/pairs\.reject \{\|_id, count\| count\.nil\? \}/, content)
+    assert_match(/pairs\.select \{\|_id, count\| !count\.nil\? \}/, content)
+  end
+
   def test_js_erb_html_in_js_string_not_promoted_to_content_tag
     ##============================================================##
     ## In a .js.erb file, HTML inside a JS string literal must NOT
