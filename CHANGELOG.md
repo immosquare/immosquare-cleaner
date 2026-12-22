@@ -1,3 +1,11 @@
+## [1.3.7] - 2026-12-22
+
+### Changed
+- typescript-eslint bumped to 8.77, TypeScript to 7.1
+
+### Fixed
+- RuboCop `Style/CollectionCompact` is disabled: its unsafe correction, applied by our `--autocorrect-all`, rewrote `pairs.reject {|a, b| b.nil? }` as `pairs.compact`, which keeps `[1, nil]` on an array of pairs and lets nils through at runtime
+
 ## [1.3.6] - 2026-12-16
 
 ### Changed
