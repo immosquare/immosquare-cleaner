@@ -37,9 +37,8 @@ module ImmosquareCleaner
 
       def run
         ##============================================================##
-        ## ESLint V9 (currently V9.17.0) throws an error:
-        ## "warning File ignored because outside of base path"
-        ## if the file to lint is in a parent directory of the config file.
+        ## ESLint refuses a file outside the folder of its config:
+        ## "warning File ignored because outside of base path".
         ## ISSUE: https://github.com/eslint/eslint/issues/19118
         ##
         ## To avoid this, we copy the file to a temporary location inside
@@ -69,8 +68,7 @@ module ImmosquareCleaner
             ## JS/TS templates use the JS-specific erb_lint config to keep
             ## HTML-context linters off the host string literals.
             ##============================================================##
-            config_basename = file_path.downcase.end_with?(*JS_ERB_EXTENSIONS) ? "js-erb-lint" : "erb-lint"
-            erblint_config  = ImmosquareCleaner.linter_config_path(config_basename, origin_path)
+            erblint_config  = ImmosquareCleaner.linter_config_path("js-erb-lint", origin_path)
             erblint_options = ImmosquareCleaner.configuration.erblint_options || "--autocorrect"
             cmds << "bundle exec erb_lint --config #{Shellwords.escape(erblint_config)} #{escaped_temp} #{erblint_options}"
           else

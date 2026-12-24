@@ -22,8 +22,11 @@ module ImmosquareCleaner
         target
       end
 
+      ##============================================================##
+      ## A gemspec may declare a major alone (`>= 3`): it means 3.0
+      ##============================================================##
       def release(version)
-        Gem::Version.new(version).segments.first(2).join(".")
+        [*Gem::Version.new(version).segments, 0].first(2).join(".")
       end
 
       ##============================================================##

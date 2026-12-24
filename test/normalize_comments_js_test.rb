@@ -416,4 +416,26 @@ class NormalizeCommentsJsTest < Test::Unit::TestCase
     assert_equal(expected, result)
   end
 
+  ##============================================================##
+  ## Commented-out code keeps its closing brackets
+  ##============================================================##
+  def test_bracket_only_lines_are_kept
+    source = <<~JS
+      // foo({
+      // ***
+      // })
+      const x = 1
+    JS
+
+    expected = <<~JS
+      #{BORDER_LINE}
+      // foo({
+      // })
+      #{BORDER_LINE}
+      const x = 1
+    JS
+
+    assert_equal(expected, run_linter(source))
+  end
+
 end

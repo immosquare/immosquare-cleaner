@@ -320,6 +320,31 @@ class MarkdownTest < Test::Unit::TestCase
     assert_equal("Intro\nText\n", clean("Intro   \nText\n"))
   end
 
+  ##============================================================##
+  ## Inside a fence, a shorter marker or one with a language tag
+  ## is content
+  ##============================================================##
+  def test_only_a_matching_fence_closes_the_block
+    ["````md\n```ruby\n- a\nb\n```\n- a\nb\n````\n", "```\n```ruby\n- a\nb\n```\n"].each do |source|
+      assert_equal(source, clean(source))
+    end
+  end
+
+  ##============================================================##
+  ## A line opening on inline code is not a fence: the table that
+  ## follows is still formatted
+  ##============================================================##
+  def test_inline_code_does_not_open_a_fence
+    assert_equal("```foo``` is code\n| a | bb |\n| - | -- |\n", clean("```foo``` is code\n|a|bb|\n|-|-|\n"))
+  end
+
+  ##============================================================##
+  ## A table nested in a list item stays in it
+  ##============================================================##
+  def test_table_keeps_its_indentation
+    assert_equal("- item\n\n  | a | bb |\n  | - | -- |\n", clean("- item\n\n  |a|bb|\n  |-|-|\n"))
+  end
+
   private
 
   ##============================================================##

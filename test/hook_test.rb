@@ -128,6 +128,17 @@ class HookTest < Test::Unit::TestCase
     end
   end
 
+  def test_cli_hook_exits_zero_without_bun
+    ruby_only = {"PATH" => "/usr/bin:/bin"}
+    omit("bun installed in the system path") if system(ruby_only, "which bun > /dev/null 2>&1")
+
+    stdout, stderr, status = Open3.capture3(ruby_only, RbConfig.ruby, "-I#{LIB}", BIN, "--hook", :stdin_data => "{}")
+
+    assert_equal("", stdout)
+    assert_match(/bun/, stderr)
+    assert_true(status.success?)
+  end
+
   private
 
   def run_hook(stdin_data)

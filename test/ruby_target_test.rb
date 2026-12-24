@@ -60,6 +60,15 @@ class RubyTargetTest < Test::Unit::TestCase
     assert_match(/1\.8/, stderr)
   end
 
+  ##============================================================##
+  ## A major alone (`>= 3`) means its first release
+  ##============================================================##
+  def test_gemspec_major_alone
+    write("my-gem.gemspec", "spec.required_ruby_version = \">= 3\"\n")
+
+    assert_equal("3.0", detect("lib/my_gem.rb"))
+  end
+
   private
 
   def write(path, content)

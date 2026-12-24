@@ -9,19 +9,6 @@ require "digest"
 ##============================================================##
 Encoding.default_external = Encoding::UTF_8
 
-##============================================================##
-## We check if bun.sh is installed
-##============================================================##
-def bun_installed?
-  system("which bun > /dev/null 2>&1")
-end
-
-if !bun_installed?
-  puts("Error: 'bun' is not installed. Please install it first.(https://bun.sh/)")
-  exit(1)
-end
-
-
 options = {}
 ##============================================================##
 ## optparse is a standard library of ruby, it's used to parse command line
@@ -41,17 +28,30 @@ OptionParser.new do |parser|
 end.parse!
 
 ##============================================================##
+## Hook mode answers on stderr with exit 0, whatever happens.
+## Linters write their reports on stdout, which some agents
+## (Gemini CLI, Codex) parse as the hook's JSON answer, and a
+## nonzero status can block the agent.
+##============================================================##
+$stdout.reopen($stderr) if options[:hook]
+error_status = options[:hook] ? 0 : 1
+
+##============================================================##
+## We check if bun.sh is installed
+##============================================================##
+if !system("which bun > /dev/null 2>&1")
+  puts("Error: 'bun' is not installed. Please install it first.(https://bun.sh/)")
+  exit(error_status)
+end
+
+##============================================================##
 ## Hook mode : the edited files come from the agent's JSON payload
-## (one file, or several for a Codex patch). Linters write their
-## reports on stdout, which some agents (Gemini CLI, Codex) parse
-## as the hook's JSON answer: everything goes to stderr instead.
-## No supported file ends the hook silently with exit 0, so the
-## agent is never blocked.
+## (one file, or several for a Codex patch). No supported file
+## ends the hook silently.
 ##============================================================##
 if options[:hook]
   hook_files = ImmosquareCleaner::Hook.file_paths($stdin.read)
   exit(0) if hook_files.empty?
-  $stdout.reopen($stderr)
   file_path = hook_files.first
 else
   file_path = ARGV[0]
@@ -89,7 +89,7 @@ if !File.directory?(node_modules_folder)
   if $CHILD_STATUS.exitstatus != 0
     puts("Error: 'bun install' failed.")
     puts(output)
-    exit(1)
+    exit(error_status)
   end
 end
 
@@ -128,6 +128,7 @@ elsif options[:prevent_concurrent_write]
     puts("Overwriting original file with cleaned version.")
     FileUtils.move(temp_path, file_path)
   end
+  FileUtils.rm_f(temp_path)
 else
   ImmosquareCleaner.clean(file_path)
 end

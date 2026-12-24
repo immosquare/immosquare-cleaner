@@ -61,84 +61,45 @@ const normalizeComments = (filePath) => {
 }
 
 //============================================================//
-// Group consecutive line comments together
-// Only includes standalone comments (not end-of-line comments)
+// Whether a comment gets framed by borders
+//============================================================//
+const isNormalizable = (comment, originalLines) => {
+  //============================================================//
+  // Only process line comments (// style), not block comments
+  //============================================================//
+  if (comment.type !== "CommentLine") return false
+
+  //============================================================//
+  // Skip triple-slash comments (/// for TypeScript docs)
+  //============================================================//
+  if (comment.value.startsWith("/")) return false
+
+  //============================================================//
+  // Skip Sprockets directives (//= link, //= require, etc.)
+  // These start with "= " followed by a directive keyword
+  //============================================================//
+  if (/^=\s*\w/.test(comment.value)) return false
+
+  //============================================================//
+  // Skip end-of-line comments (e.g., const x = 1 // comment)
+  //============================================================//
+  return originalLines[comment.loc.start.line - 1].trim().startsWith("//")
+}
+
+//============================================================//
+// Group the normalizable comments of consecutive lines together
 //============================================================//
 const groupConsecutiveComments = (comments, originalLines) => {
-  const blocks     = []
-  let currentBlock = []
-  let lastLine     = -2
+  const blocks = []
+  let lastLine = -2
 
-  comments.forEach((comment) => {
-    //============================================================//
-    // Only process line comments (// style), not block comments
-    //============================================================//
-    if (comment.type !== "CommentLine") {
-      if (currentBlock.length > 0) {
-        blocks.push(currentBlock)
-        currentBlock = []
-      }
-      lastLine = -2
-      return
-    }
+  comments.filter((comment) => isNormalizable(comment, originalLines)).forEach((comment) => {
+    const { line } = comment.loc.start
 
-    //============================================================//
-    // Skip triple-slash comments (/// for TypeScript docs)
-    //============================================================//
-    if (comment.value.startsWith("/")) {
-      if (currentBlock.length > 0) {
-        blocks.push(currentBlock)
-        currentBlock = []
-      }
-      lastLine = -2
-      return
-    }
-
-    //============================================================//
-    // Skip Sprockets directives (//= link, //= require, etc.)
-    // These start with "= " followed by a directive keyword
-    //============================================================//
-    if (/^=\s*\w/.test(comment.value)) {
-      if (currentBlock.length > 0) {
-        blocks.push(currentBlock)
-        currentBlock = []
-      }
-      lastLine = -2
-      return
-    }
-
-    //============================================================//
-    // Check if this is a standalone comment (line starts with //)
-    // Skip end-of-line comments (e.g., const x = 1 // comment)
-    //============================================================//
-    const lineContent  = originalLines[comment.loc.start.line - 1]
-    const isStandalone = lineContent.trim().startsWith("//")
-
-    if (!isStandalone) {
-      if (currentBlock.length > 0) {
-        blocks.push(currentBlock)
-        currentBlock = []
-      }
-      lastLine = -2
-      return
-    }
-
-    const currentLine = comment.loc.start.line
-
-    if (currentLine === lastLine + 1) {
-      currentBlock.push(comment)
-    } else {
-      if (currentBlock.length > 0) {
-        blocks.push(currentBlock)
-      }
-      currentBlock = [comment]
-    }
-    lastLine = currentLine
+    if (line === lastLine + 1) blocks[blocks.length - 1].push(comment)
+    else blocks.push([comment])
+    lastLine = line
   })
-
-  if (currentBlock.length > 0) {
-    blocks.push(currentBlock)
-  }
 
   return blocks
 }
@@ -163,8 +124,14 @@ const normalizeCommentBlock = (block, originalLines) => {
   let firstLineWithTextFound = false
 
   block.forEach((comment) => {
-    const text        = comment.value.trim()
-    const hasAlphaNum = /[\p{L}0-9]/u.test(text)
+    const text = comment.value.trim()
+
+    //============================================================//
+    // Brackets count as content: the closing lines of commented-out
+    // code (`// }`, `// ])`) hold nothing else. Purely decorative
+    // lines (`// ***`) are dropped.
+    //============================================================//
+    const hasContent = /[\p{L}0-9()[\]{}]/u.test(text)
 
     if (isBorderLine(text)) {
       return
@@ -172,7 +139,7 @@ const normalizeCommentBlock = (block, originalLines) => {
       if (firstLineWithTextFound) {
         bodyLines.push(INSIDE_SEPARATOR)
       }
-    } else if (hasAlphaNum) {
+    } else if (hasContent) {
       firstLineWithTextFound = true
       bodyLines.push("// " + cleanedLine(text))
     } else if (firstLineWithTextFound && text === "") {

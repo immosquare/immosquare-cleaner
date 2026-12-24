@@ -9,13 +9,14 @@ module ImmosquareCleaner
       ## a Ruby snippet with `|` would otherwise be parsed as a
       ## markdown table.
       ##
-      ## Per CommonMark, the closing fence must use the same marker
-      ## (``` or ~~~) as the opening, so we track which marker
-      ## opened the block — otherwise a ~~~ line shown inside a
-      ## ``` block (e.g. when documenting markdown itself) would
-      ## prematurely close the fence.
+      ## Per CommonMark, the closing fence uses the same character as
+      ## the opening one, is at least as long and carries no language
+      ## tag — otherwise a ~~~, ``` or ```ruby line shown inside a
+      ## ```` block (e.g. when documenting markdown itself) would
+      ## prematurely close the fence. A ``` line with other backticks
+      ## further on is inline code, not a fence.
       ##============================================================##
-      FENCE_REGEX = /\A\s*(```|~~~)/
+      FENCE_REGEX = /\A\s*(`{3,}(?!.*`)|~{3,})(.*)/
 
       ##============================================================##
       ## A list item marker is `*`, `+` or `-` followed by a space,
@@ -79,12 +80,12 @@ module ImmosquareCleaner
 
           ##============================================================##
           ## Detect entering/exiting a fenced code block. Inside a
-          ## fence, only a line whose marker matches the opening one
-          ## closes it; any other fence marker is emitted verbatim.
+          ## fence, any line that does not close it is emitted
+          ## verbatim, other fence markers included.
           ##============================================================##
           fence_match = current_line.match(FENCE_REGEX)
 
-          if fence_match && (fence_marker.nil? || fence_marker == fence_match[1])
+          if fence_match && (fence_marker.nil? || closing_fence?(fence_match, fence_marker))
             if !array_to_parse.empty?
               results << cleaned_array(array_to_parse)
               array_to_parse = []
@@ -142,6 +143,10 @@ module ImmosquareCleaner
         end
 
         nil
+      end
+
+      def closing_fence?(fence_match, fence_marker)
+        fence_match[1].start_with?(fence_marker) && fence_match[2].strip.empty?
       end
 
       ##============================================================##
@@ -212,6 +217,11 @@ module ImmosquareCleaner
         ##============================================================##
         rows.each {|row| row.fill(nil, row.length...elements_size.size) }
 
+        ##============================================================##
+        ## The indentation attaches the table to the list item above
+        ## it: without it, the table would leave the list.
+        ##============================================================##
+        indent = array_to_clean.first[/\A\s*/]
 
         formatted_rows = rows.map do |row|
           line = row.each_with_index.map do |cell, index|
@@ -228,7 +238,7 @@ module ImmosquareCleaner
                 cell.to_s.ljust(max_length)
               end
           end.join(" | ")
-          "| #{line} |"
+          "#{indent}| #{line} |"
         end
 
         "#{formatted_rows.join("\n")}\n"
