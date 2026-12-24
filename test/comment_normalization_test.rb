@@ -393,4 +393,24 @@ class CommentNormalizationTest < Test::Unit::TestCase
     assert_equal(source, autocorrect(source))
   end
 
+  ##============================================================##
+  ## The # of a leading interpolation is content, not a border
+  ##============================================================##
+  def test_keeps_a_leading_interpolation
+    source = <<~'RUBY'
+      ## #{app}_ios
+      ### #{name}
+    RUBY
+
+    expected = <<~'RUBY'
+      ##============================================================##
+      ## #{app}_ios
+      ## #{name}
+      ##============================================================##
+    RUBY
+
+    assert_equal(expected, autocorrect(source))
+    assert_equal(expected, autocorrect(expected))
+  end
+
 end

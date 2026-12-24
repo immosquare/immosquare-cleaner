@@ -103,4 +103,15 @@ class FontAwesomeNormalizationTest < Test::Unit::TestCase
     assert_equal(source, out)
   end
 
+  ##============================================================##
+  ## Quotes and escapes of the string stay as written
+  ##============================================================##
+  def test_keeps_the_string_escapes
+    source = "font_awesome_icon(\"fas fa-user \\\"x\\\"\")\nfont_awesome_icon('far fa-\#{x}')\n"
+
+    out, n = autocorrect(source)
+    assert_equal(2, n)
+    assert_equal(source.sub("fas", "fa-solid").sub("far", "fa-regular"), out)
+  end
+
 end

@@ -111,4 +111,31 @@ class KwargPriorityOrderTest < Test::Unit::TestCase
     assert_equal(expected, out)
   end
 
+  ##============================================================##
+  ## Moved before `**opts`, `:remote` could be overridden by it
+  ##============================================================##
+  def test_does_not_touch_a_double_splat
+    source = "link_to(\"x\", path, **opts, :remote => true)\n"
+
+    out, n = autocorrect(source)
+    assert_equal(0, n)
+    assert_equal(source, out)
+  end
+
+  ##============================================================##
+  ## A comment inside the kwargs would be lost; one after the
+  ## call is out of reach and does not prevent the reordering
+  ##============================================================##
+  def test_comments
+    inside = <<~RUBY
+      link_to("x", path,
+              :class  => "a", # note
+              :remote => true)
+    RUBY
+    assert_equal(inside, autocorrect(inside).first)
+
+    after = "link_to(\"x\", path, :class => \"a\", :remote => true) # note\n"
+    assert_equal("link_to(\"x\", path, :remote => true, :class => \"a\") # note\n", autocorrect(after).first)
+  end
+
 end

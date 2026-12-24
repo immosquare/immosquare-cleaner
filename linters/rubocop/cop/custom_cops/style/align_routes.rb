@@ -83,11 +83,14 @@ module RuboCop
           ## `:via`...), in the order the line carries them. Every
           ## segment keeps its source range, so the corrections can
           ## address the gaps between segments. Nil when the call
-          ## is not a single-line route starting its line.
+          ## is not a single-line route starting its line, or when it
+          ## holds a double splat: `**opts` is not a segment, so it
+          ## would be erased as part of a gap.
           ##============================================================##
           def parse_route(node)
             range = node.source_range
             return if range.first_line != range.last_line
+            return if node.arguments.any? {|arg| arg.hash_type? && !arg.children.all?(&:pair_type?) }
 
             line = processed_source.lines[range.first_line - 1]
             return if line.nil? || !line.strip.start_with?(node.source.strip)

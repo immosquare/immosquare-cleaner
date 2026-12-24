@@ -138,11 +138,12 @@ module RuboCop
           ## Cleans up a standard text line:
           ## - "### foo"  → "## foo"  (collapse repeated #)
           ## - "##  foo"  → "## foo"  (single space after ##)
+          ## - "## #{x}"  → kept      (this # opens an interpolation)
           ## NB: lines with 3+ intentional spaces are already caught
           ## upstream by INDENTED_LINE.
           ##============================================================##
           def cleaned_line(text)
-            text.sub(/\A##\s*#+\s*(?=\S)/, "## ").sub(/\A##\s+(?=\S)/, "## ")
+            text.sub(/\A##\s*(?:#(?!\{))+\s*(?=\S)/, "## ").sub(/\A##\s+(?=\S)/, "## ")
           end
 
           def indent_level(comment)

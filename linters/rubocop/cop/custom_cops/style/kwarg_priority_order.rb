@@ -9,7 +9,11 @@ module RuboCop
         ##
         ## Targets the last positional arg only when it is a non-braced
         ## hash (i.e. a real kwargs trailing hash). Explicit `{ ... }`
-        ## hash literals are left untouched.
+        ## hash literals are left untouched, and so are:
+        ##   - a hash holding a double splat: the last value of a key
+        ##     wins, so moving `:remote` before `**opts` would let
+        ##     `opts` override it,
+        ##   - a hash holding a comment, which the rebuilt line drops.
         ##
         ## @example PriorityKeys: ["remote", "method"]
         ## bad
@@ -38,6 +42,8 @@ module RuboCop
 
             pairs = hash_arg.children
             return if pairs.size < 2
+            return unless pairs.all?(&:pair_type?)
+            return if contains_comment?(hash_arg)
 
             priority_pairs, rest = partition_priority(pairs)
             return if priority_pairs.empty?
@@ -53,6 +59,10 @@ module RuboCop
           alias on_csend on_send
 
           private
+
+          def contains_comment?(hash_arg)
+            processed_source.comments.any? {|comment| hash_arg.source_range.contains?(comment.source_range) }
+          end
 
           ##============================================================##
           ## Split pairs into priority (in PriorityKeys order) and rest

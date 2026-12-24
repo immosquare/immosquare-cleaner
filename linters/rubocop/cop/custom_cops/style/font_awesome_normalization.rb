@@ -52,49 +52,35 @@ module RuboCop
             (send nil? :font_awesome_icon $...)
           PATTERN
 
-          def_node_matcher(:string_argument?, <<~PATTERN)
-            (str $_)
-          PATTERN
-
           def on_send(node)
             font_awesome_icon_call?(node) do |args|
               first_arg = args&.first
               return unless first_arg
 
               if first_arg.str_type?
-                # Handle simple string literals
-                string_content = first_arg.str_content
-                return if string_content.to_s.empty?
-
-                process_fa_content(first_arg, string_content) do |new_content|
-                  "\"#{new_content}\""
-                end
+                normalize_prefix(first_arg)
               elsif first_arg.dstr_type?
-                # Handle interpolated strings like "fal fa-#{icon}"
-                first_arg.children.each do |child|
-                  next unless child.str_type?
-
-                  string_content = child.str_content
-                  next if string_content.to_s.empty?
-
-                  process_fa_content(child, string_content) do |new_content|
-                    new_content # No need to add quotes for parts of interpolated string
-                  end
-                end
+                ##============================================================##
+                ## Interpolated strings like "fal fa-#{icon}"
+                ##============================================================##
+                first_arg.each_child_node(:str) {|part| normalize_prefix(part) }
               end
             end
           end
 
-          def process_fa_content(node, content)
+          private
+
+          ##============================================================##
+          ## The prefix is replaced within the source of the string, so
+          ## its quotes and its escapes stay as written.
+          ##============================================================##
+          def normalize_prefix(node)
             FA_PREFIX_MAP.each do |short_prefix, long_prefix|
               pattern = /\b#{Regexp.escape(short_prefix)}\s+fa-/
 
-              if content.match?(pattern)
-                new_content = content.gsub(pattern, "#{long_prefix} fa-")
-
+              if node.source.match?(pattern)
                 add_offense(node, :message => MSG) do |corrector|
-                  replacement = yield(new_content)
-                  corrector.replace(node, replacement)
+                  corrector.replace(node, node.source.gsub(pattern, "#{long_prefix} fa-"))
                 end
 
                 ##============================================================##

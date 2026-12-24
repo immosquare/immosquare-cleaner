@@ -40,6 +40,7 @@ module RuboCop
             return unless target_methods.include?(node.method_name.to_s)
             return unless multiline_call?(node)
             return if contains_comment?(node)
+            return if contains_heredoc?(node)
 
             rebuilt = rebuild(node)
             return if rebuilt.nil?
@@ -78,12 +79,21 @@ module RuboCop
           end
 
           ##============================================================##
+          ## The source of a heredoc argument is its opening tag alone
+          ## (`<<~TXT`): the body sits on the lines the correction
+          ## replaces and would be deleted.
+          ##============================================================##
+          def contains_heredoc?(node)
+            node.each_descendant(:str, :dstr, :xstr).any?(&:heredoc?)
+          end
+
+          ##============================================================##
           ## Rebuild the call by joining each argument's source. Hash
           ## args are unfolded into their individual pairs so the joiner
           ## (", ") is consistent across all chunks. Returns nil when
-          ## an individual arg is itself multi-line — a heredoc, a
-          ## multi-line string literal, or a multi-line block expression
-          ## inside an arg. Touching those would be unsafe.
+          ## an individual arg is itself multi-line — a multi-line string
+          ## literal or a multi-line block expression inside an arg.
+          ## Touching those would be unsafe.
           ##============================================================##
           def rebuild(node)
             chunks = node.arguments.flat_map do |arg|

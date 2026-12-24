@@ -148,4 +148,20 @@ class InlineMultilineCallsTest < Test::Unit::TestCase
     assert_equal(expected, out)
   end
 
+  ##============================================================##
+  ## The body of a heredoc sits on the lines to collapse
+  ##============================================================##
+  def test_skips_when_an_argument_is_a_heredoc
+    source = <<~RUBY
+      link_to(<<~TXT,
+        hello
+      TXT
+              path)
+    RUBY
+
+    out, n = autocorrect(source)
+    assert_equal(0, n)
+    assert_equal(source, out)
+  end
+
 end

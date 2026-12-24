@@ -150,4 +150,18 @@ class AlignRoutesTest < Test::Unit::TestCase
     assert_equal(1, n)
   end
 
+  ##============================================================##
+  ## `**opts` is no segment: aligning the line would erase it
+  ##============================================================##
+  def test_double_splat_leaves_the_route_unchanged
+    source = <<~RUBY
+      get "a" => "b#c", **opts, :as => :x
+      get "aaaa" => "b#c", :as => :y
+    RUBY
+
+    out, n = autocorrect(source)
+    assert_equal(0, n)
+    assert_equal(source, out)
+  end
+
 end
