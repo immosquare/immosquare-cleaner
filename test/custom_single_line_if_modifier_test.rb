@@ -103,4 +103,20 @@ class CustomSingleLineIfModifierTest < Test::Unit::TestCase
     assert_equal(source, out)
   end
 
+  ##============================================================##
+  ## The modifier would be commented out, or the Ruby invalid
+  ##============================================================##
+  def test_output_that_cannot_take_a_modifier_is_noop
+    [
+      "<% if cond %><%= foo # note %><% end %>\n",
+      "<% if cond %><%= foo do %><% end %><% end %>\n",
+      "<% if cond then %><%= foo %><% end %>\n",
+      "<% if cond\n a = 1\n end %><%= foo %><% end %>\n"
+    ].each {|source| assert_equal([source, 0], autocorrect(source)) }
+  end
+
+  def test_yield_collapses_to_modifier
+    assert_equal("<%= yield(:x) if cond %>\n", autocorrect("<% if cond %><%= yield(:x) %><% end %>\n").first)
+  end
+
 end

@@ -433,4 +433,39 @@ class CustomHtmlToContentTagTest < Test::Unit::TestCase
     assert_true(offenses.empty?)
   end
 
+  ##============================================================##
+  ## Tags that content_tag cannot express without losing an
+  ## attribute, escaping a value twice or breaking the Ruby
+  ##============================================================##
+  def test_inexpressible_tags_not_converted
+    [
+      '<div <%= attrs %>><%= x %></div>',
+      '<div class="k" <%= "hidden" if z %>><%= x %></div>',
+      '<div data-<%= k %>="v"><%= x %></div>',
+      '<div class="a <% if y %>b<% end %>"><%= x %></div>',
+      '<div title="Tom &amp; Jerry"><%= x %></div>',
+      '<h<%= n %>><%= x %></h<%= n %>>',
+      '<p><%= x # note %></p>',
+      '<p><%= x.y rescue "z" %></p>'
+    ].each {|source| assert_equal(source, autocorrect(source)) }
+  end
+
+  def test_several_erb_in_an_attribute_are_all_kept
+    assert_equal('<%= content_tag(:div, x, :class => "#{a} #{b}") %>', autocorrect('<div class="<%= a %> <%= b %>"><%= x %></div>'))
+  end
+
+  ##============================================================##
+  ## HTML text is literal: the Ruby string must evaluate to the
+  ## very same characters
+  ##============================================================##
+  def test_static_values_are_escaped
+    ['\\d+\\n', 'a #{b} #c', '{"a":"\\\\d\\n"}', '"\\'].each do |value|
+      quote  = value.include?('"') ? "'" : '"'
+      result = autocorrect("<div data-x=#{quote}#{value}#{quote}><%= x %></div>")
+
+      literal = result[/:"data-x" => (.+)\) %>\z/, 1]
+      assert_equal(value, Prism.parse(literal).value.statements.body.first.unescaped)
+    end
+  end
+
 end

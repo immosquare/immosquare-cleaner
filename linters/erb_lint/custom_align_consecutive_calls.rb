@@ -123,12 +123,16 @@ module ERBLint
       ##============================================================##
       ## Parse a single Ruby call via the parser shipped with
       ## rubocop-ast. Returns nil if the source isn't a clean
-      ## `method(args...)` call.
+      ## `method(args...)` call, or holds a comment: the rebuilt
+      ## line would drop it.
       ##
       ## Each hash pair is captured via `pair.loc.expression.source`
       ## so we preserve the original syntax (hashrocket vs short
       ## `key:` form). The `:key` field carries only the semantic
       ## key name (used for signature comparison across calls).
+      ## A braced hash is a positional argument (the url options of
+      ## `link_to`): without its braces it would merge into the
+      ## keyword arguments that follow.
       ##
       ## Note (perf) : a `RuboCop::ProcessedSource` is created per
       ## call. For a view with hundreds of `link_to`s in a single
@@ -140,7 +144,7 @@ module ERBLint
         return nil if code.nil? || code.empty?
 
         source = RuboCop::ProcessedSource.new(code, RUBY_VERSION.to_f)
-        return nil if source.ast.nil?
+        return nil if source.ast.nil? || source.comments.any?
 
         node = source.ast
         return nil unless node.respond_to?(:type) && node.type == :send
@@ -149,7 +153,7 @@ module ERBLint
         method = node.children[1].to_s
         args   = []
         node.children[2..].each do |arg|
-          if arg.type == :hash
+          if arg.type == :hash && !arg.braces?
             arg.children.each do |pair|
               key_node = pair.children.first
               args << {:kind => :kwarg, :key => key_name(key_node), :text => pair.loc.expression.source}

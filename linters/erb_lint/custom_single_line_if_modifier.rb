@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "prism"
+
 module ERBLint
   module Linters
     ##============================================================##
@@ -62,22 +64,21 @@ module ERBLint
           new_code = "#{output_code.strip} #{keyword} #{condition}"
 
           ##============================================================##
+          ## A comment after the output would swallow the condition;
+          ## a block opened by the output (`<%= foo do %>`) or a
+          ## `then` after the condition cannot take a modifier.
+          ##============================================================##
+          next if Prism.parse_comments(output_code).any?
+          next unless valid_ruby?(new_code)
+
+          ##============================================================##
           ## Calculate the full range from if to end (inclusive)
           ##============================================================##
           full_range = processed_source.to_source_range(
             if_node.loc.begin_pos...end_node.loc.end_pos
           )
 
-          ##============================================================##
-          ## Store context for autocorrect
-          ##============================================================##
-          context = {
-            :new_code       => "<%= #{new_code} %>",
-            :output_node    => output_node,
-            :is_output_node => output_erb?(output_node)
-          }
-
-          add_offense(full_range, MSG, context)
+          add_offense(full_range, MSG, {:new_code => "<%= #{new_code} %>"})
         end
       end
 
@@ -128,6 +129,14 @@ module ERBLint
         return false unless between_output_and_end&.match?(/\A\s*\z/)
 
         true
+      end
+
+      ##============================================================##
+      ## Wrapped in a method because Prism rejects a `yield` outside
+      ## of one.
+      ##============================================================##
+      def valid_ruby?(code)
+        Prism.parse("def _\n#{code}\nend").success?
       end
 
       ##============================================================##

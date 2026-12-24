@@ -166,4 +166,35 @@ class CustomAlignConsecutiveCallsTest < Test::Unit::TestCase
     assert_equal(expected, out)
   end
 
+  ##============================================================##
+  ## Without its braces, the url hash would merge into the html
+  ## options
+  ##============================================================##
+  def test_braced_hash_keeps_its_braces
+    source = <<~ERB
+      <%= link_to("a", {:action => "x"}, :class => "z") %>
+      <%= link_to("aa", {:action => "xx"}, :class => "z") %>
+    ERB
+
+    expected = <<~ERB
+      <%= link_to("a",  {:action => "x"},  :class => "z") %>
+      <%= link_to("aa", {:action => "xx"}, :class => "z") %>
+    ERB
+
+    assert_equal(expected, autocorrect(source).first)
+  end
+
+  ##============================================================##
+  ## The rebuilt line would drop the comment
+  ##============================================================##
+  def test_call_holding_a_comment_is_noop
+    source = <<~ERB
+      <%= link_to("a", b, # note
+        :class => "z") %>
+      <%= link_to("aa", b, :class => "z") %>
+    ERB
+
+    assert_equal([source, 0], autocorrect(source))
+  end
+
 end
