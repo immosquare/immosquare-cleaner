@@ -44,6 +44,7 @@ bin/ci                                            # CI entry point (bundle + bun
 - `AlignAssignments`: Aligns consecutive `=` operators (disabled by default).
 - `InlineMultilineCalls`: Collapses multiline `link_to(...)` calls to a single line (skips calls containing multiline comments or strings).
 - `KwargPriorityOrder`: Reorders `link_to` keyword arguments to put `:remote` first, followed by `:method` (configurable).
+- `AlignRoutes`: Aligns consecutive routes of `config/routes.rb` and `config/routes/*.rb` in columns; only whitespace changes.
 
 **RuboCop** (`linters/rubocop/cop/style/`):
 
@@ -63,6 +64,7 @@ bin/ci                                            # CI entry point (bundle + bun
 
 - Wraps `eslint-plugin-align-import` (unmaintained; last release in 2020) to restore `context.getSourceCode()`, removed in ESLint 10. Remove the shim once a maintained alternative is available.
 - `align-assignments` is a local fork (`linters/eslint-plugins/align-assignments.mjs`, MIT, original notice at the top of the file): it reads `context.sourceCode` and handles `||=`, `&&=`, and `??=`. Without support for these operators, autofix never converges ("Circular fixes detected").
+- `prefer-arrow-functions` is wrapped (`linters/eslint-plugins/prefer-arrow-functions.mjs`): a function that reads its own `arguments` is not reported, because an arrow function has none.
 
 ## Critical Details
 
@@ -84,13 +86,13 @@ bin/ci                                            # CI entry point (bundle + bun
 
 ## TypeScript 7 compatibility
 
-Last reviewed: **2026-10-12**. The latest stable compiler is TypeScript **7.0.2**. `@typescript-eslint/parser` and `@typescript-eslint/eslint-plugin` **8.71.2** require TypeScript `>=4.8.4 <6.1.0`; `eslint-plugin-sonarjs` **4.2.2** depends on TypeScript `>=5 <6.1.0`.
+Last reviewed: **2026-12-26**. The latest stable compiler is TypeScript **7.1.2**. `@typescript-eslint/parser` and `@typescript-eslint/eslint-plugin` **8.77.0** require TypeScript `>=4.8.4 <6.1.0`; `eslint-plugin-sonarjs` **4.2.3** depends on TypeScript `>=5 <6.1.0`.
 
-TypeScript 7.0 is a native compiler written in Go and does not expose the JavaScript compiler API that these lint tools require. Installing it directly as `typescript` makes the ESLint configuration fail to load, including when formatting plain JavaScript. This is an upstream API compatibility blocker.
+TypeScript 7 is a native compiler written in Go and does not expose the JavaScript compiler API that these lint tools require: its main entry only holds the version. TypeScript 7.1 ships a new API under separate entries (`typescript/sync`, `typescript/async`, `typescript/ast`), which neither tool supports yet. Installing it directly as `typescript` makes the ESLint configuration fail to load, including when formatting plain JavaScript. This is an upstream API compatibility blocker.
 
 Keep Microsoft's official side-by-side setup in `package.json`:
 
-- `@typescript/native: "npm:typescript@^7.0.2"` provides the TypeScript 7 `tsc` executable.
+- `@typescript/native: "npm:typescript@^7.1.2"` provides the TypeScript 7 `tsc` executable.
 - `typescript: "npm:@typescript/typescript6@^6.0.2"` provides the TypeScript 6 API for ESLint and SonarJS, plus the separate `tsc6` executable. The compatibility package version is 6.0.2; its underlying compiler API currently resolves to 6.0.3.
 
 The immosquare dependency updater (`app/services/dependencies/js_updater.rb` in immosquare (app)) runs `bun update <package> --latest --lockfile-only --ignore-scripts`, then a global update. A tarball URL is not an update guard: Bun can replace it with the latest `typescript` release. The official npm alias makes Bun follow `@typescript/typescript6` instead. With Bun 1.4.3, the complete updater pass and its major-version lookup preserve both aliases and the lockfile. Do not replace this compatibility alias with a tarball URL or a direct TypeScript 7 dependency while the API blocker remains.
@@ -99,7 +101,7 @@ The immosquare dependency updater (`app/services/dependencies/js_updater.rb` in 
 
 When working on JS/TS dependencies or investigating lint/CI failures, recheck this blocker if the last review is at least one week old. Check the npm stable releases and official release notes for TypeScript, both `@typescript-eslint` packages above, and SonarJS. Update the review date and version findings in this section.
 
-Microsoft expects a new native API in TypeScript 7.1; the release of 7.1 alone is not sufficient to remove TypeScript 6. Remove the compatibility setup only once the stable native API is available and both typescript-eslint and SonarJS explicitly support it. Before changing the dependency setup, verify a clean `bun install --frozen-lockfile`, JS/JSX/TS/TSX lint and autofix, and a complete dependency-updater pass in a disposable workspace. Regenerate `bun.lock` with Bun rather than editing it by hand.
+The new API of TypeScript 7.1 is not sufficient to remove TypeScript 6. Remove the compatibility setup only once both typescript-eslint and SonarJS explicitly support TypeScript 7. Before changing the dependency setup, verify a clean `bun install --frozen-lockfile`, JS/JSX/TS/TSX lint and autofix, and a complete dependency-updater pass in a disposable workspace. Regenerate `bun.lock` with Bun rather than editing it by hand.
 
 Official references: [Microsoft's side-by-side installation guidance](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-6-0), [typescript-eslint dependency support](https://typescript-eslint.io/users/dependency-versions/), and [SonarJS releases](https://github.com/SonarSource/SonarJS/releases).
 

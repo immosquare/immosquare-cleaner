@@ -1,6 +1,6 @@
 ---
 created_at: "2026-10-02"
-updated_at: "2026-10-17"
+updated_at: "2026-12-26"
 locale: en
 tags:
   - app:immosquare-cleaner
@@ -70,4 +70,4 @@ A stylesheet and a YAML file before and after:
 
 ## Files no formatter claims
 
-When a single file is given on the command line, any extension without a dedicated processor falls back to Prettier, which formats it if it recognizes the language and prints an error otherwise. A repository clean and the agent hook are stricter: they only send a file to Prettier when its extension is in the list above, so `LICENSE`, `.env`, images, lock files and other unknown files are never touched.
+When a single file is given on the command line, any extension without a dedicated processor falls back to Prettier, which formats it if it recognizes the language and leaves it untouched otherwise. npm and pnpm lock files, minified assets (`.min.js`, `.min.css`) and the files listed in `exclude_files` are skipped even when they are named explicitly. A repository clean and the agent hook are stricter: they only send a file to Prettier when its extension is in the list above, so `LICENSE`, `.env`, images, lock files and other unknown files are never touched.

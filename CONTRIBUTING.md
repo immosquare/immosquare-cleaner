@@ -37,6 +37,6 @@ bin/ci        # both, in that order (the default, `all`)
 
 `bin/ci init` installs the JS toolchain too: the JS, Prettier and Markdown tests call the library directly rather than the `immosquare-cleaner` executable, so nothing provisions `node_modules/` for them. Both sub-commands skip the `development` bundler group — anything the suite needs belongs to the `test` group of the `Gemfile`. The script provisions no Ruby of its own — the CI runner selects it from `.ruby-version` and `.ruby-gemset` beforehand — so `bin/ci` behaves the same on a laptop. It also defaults `COVERAGE` to `true`, and the CI collects `coverage/lcov.info`.
 
-## Why TypeScript is pinned to the 6.0.3 tarball
+## Why two versions of TypeScript are installed
 
-TypeScript 7 is installed as `@typescript/native`, but TypeScript 7.0 does not expose the stable programmatic API required by `typescript-eslint` and SonarJS. The `typescript` dependency therefore resolves to the fixed 6.0.3 npm tarball; using the tarball prevents `bun update --latest` from replacing the linter API. Remove this compatibility lock when `typescript-eslint` supports the TypeScript 7.1 API.
+TypeScript 7 is installed as `@typescript/native` and provides `tsc`. `typescript-eslint` and SonarJS still require the JavaScript API of TypeScript 6 (`<6.1.0`), so the `typescript` dependency is an npm alias of `@typescript/typescript6`, Microsoft's compatibility package. The alias also keeps `bun update --latest` from replacing that API with TypeScript 7. Remove it once both linters accept TypeScript 7.

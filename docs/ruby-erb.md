@@ -1,6 +1,6 @@
 ---
 created_at: "2026-10-02"
-updated_at: "2026-10-26"
+updated_at: "2026-12-26"
 locale: en
 tags:
   - app:immosquare-cleaner
@@ -13,7 +13,7 @@ immosquare-cleaner started as the formatter of immosquare's Ruby on Rails apps, 
 
 ## Ruby files: RuboCop with the immosquare style
 
-RuboCop formats `.rb`, `.rake`, `.gemspec`, `.ru`, `.jbuilder`, `.rabl`, `.thor`, `.cap`, `.axlsx`, `.podspec` files, the usual extension-less files (`Gemfile`, `Rakefile`, `Capfile`, `Brewfile`, `Guardfile`, `Podfile`, `Berksfile`, `Thorfile`, `Vagrantfile`), and any script starting with `#!/usr/bin/env ruby`. It runs with `--autocorrect-all`, so unsafe corrections are applied too, and with the configuration [`linters/rubocop.yml`](../linters/rubocop.yml):
+RuboCop formats `.rb`, `.rake`, `.gemspec`, `.ru`, `.jbuilder`, `.rabl`, `.thor`, `.cap`, `.axlsx`, `.podspec` files, the usual extension-less files (`Gemfile`, `Rakefile`, `Capfile`, `Brewfile`, `Guardfile`, `Podfile`, `Berksfile`, `Thorfile`, `Vagrantfile`), and any script starting with `#!/usr/bin/env ruby`. It runs with `--autocorrect-all`, so unsafe corrections are applied too, and with the configuration [`linters/rubocop.yml`](../linters/rubocop.yml). That file turns off the cops whose correction is known to change what the code does, such as `Style/CollectionQuerying`, `Style/CollectionCompact` and `Style/InverseMethods`, with the reason next to each one. The style applied:
 
 | Style                    | Applied as                                                                       |
 | ------------------------ | -------------------------------------------------------------------------------- |
@@ -54,7 +54,7 @@ RuboCop only applies corrections that the project's Ruby understands, so immosqu
 | `.ruby-version`                                   | `ruby-4.0.7`                       | `4.0`  |
 | The Ruby running immosquare-cleaner               | `RUBY_VERSION` is `4.0.7`          | `4.0`  |
 
-The gemspec comes first because a gem must keep working on the oldest Ruby it accepts: with a 4.0 target, RuboCop rewrites `items.map { _1 * 2 }` into `items.map { it * 2 }`, which Ruby 3.2 and 3.3 reject. A `.ruby-version` in a folder above the project root is never used. A version the installed RuboCop cannot target falls back to the running Ruby, with a warning on stderr. Set `ruby_target_version` in the configuration file to force a target instead (see [Configuration file and Gemfile setup](#configuration-file-and-gemfile-setup-for-ruby-projects)).
+The gemspec comes first because a gem must keep working on the oldest Ruby it accepts: with a 4.0 target, RuboCop rewrites `items.map { _1 * 2 }` into `items.map { it * 2 }`, which Ruby 3.2 and 3.3 reject. A `.ruby-version` in a folder above the project root is never used. A version the installed RuboCop cannot target falls back to the running Ruby, with a warning on stderr. A minimum that names only a major version (`>= 3`) targets its first release, `3.0`. Set `ruby_target_version` in the configuration file to force a target instead (see [Configuration file and Gemfile setup](#configuration-file-and-gemfile-setup-for-ruby-projects)).
 
 ## Custom RuboCop cops shipped with immosquare-cleaner
 
@@ -86,6 +86,8 @@ On top of the stock cops, immosquare-cleaner ships its own cops:
 +<%= content_tag(:div, user.name, :class => "name") %>
 +<%= link_to("Admin", admin_path) if user.admin? %>
 ```
+
+The custom linters leave a tag as written when the rewrite would lose or change something: attributes or tag names built by ERB (`<div <%= attrs %>>`), character references such as `&amp;`, comments, blocks, or a result that would not be valid Ruby.
 
 JavaScript templates (`.js.erb`, `.ts.erb`, `.jsx.erb`, `.tsx.erb`, `.mjs.erb`, `.cjs.erb`, `.coffee.erb`) go through erb_lint with a JavaScript-specific configuration, which keeps the HTML-oriented linters away from the JavaScript around the tags. Rails generator templates (`generators/**/templates/`) are never formatted: they hold raw ERB behind the target file's extension, which any formatter would mangle.
 

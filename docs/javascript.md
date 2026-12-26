@@ -1,6 +1,6 @@
 ---
 created_at: "2026-10-02"
-updated_at: "2026-10-02"
+updated_at: "2026-12-26"
 locale: en
 tags:
   - app:immosquare-cleaner
@@ -15,7 +15,7 @@ immosquare-cleaner formats JavaScript and TypeScript files with ESLint and its o
 
 The JavaScript processor handles `.js`, `.mjs`, `.cjs`, `.jsx`, `.ts` and `.tsx` files. Two steps run on each of them:
 
-1. **Comment normalization**: every standalone `//` comment, or block of consecutive ones, is framed by `//====...====//` borders. Trailing comments at the end of a code line are left alone.
+1. **Comment normalization**: every standalone `//` comment, or block of consecutive ones, is framed by `//====...====//` borders. Trailing comments at the end of a code line are left alone. Inside a framed block, purely decorative lines (`// ***`) are dropped; the closing lines of commented-out code (`// }`) are kept.
 2. **ESLint with `--fix`**, using [`linters/eslint.config.mjs`](../linters/eslint.config.mjs). TypeScript files go through `@typescript-eslint/parser`.
 
 JavaScript templates with an `.erb` extension (`.js.erb`, `.ts.erb`, `.jsx.erb`, `.tsx.erb`, `.mjs.erb`, `.cjs.erb`, `.coffee.erb`) are formatted by erb_lint with a JavaScript-specific configuration instead, so that HTML-oriented ERB rules never touch the JavaScript around the tags. They are described with the other ERB files in [Ruby, ERB and YAML locales](ruby-erb.md).
@@ -68,12 +68,12 @@ Before and after, on a TypeScript file:
 
 Some rules have no safe automatic fix. ESLint prints them on stderr and leaves the code as written, so the developer, or the agent reading the hook output, decides:
 
-| Rule                                                                                                     | What it asks for                                                                                               |
-| -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `prefer-arrow/prefer-arrow-functions`                                                                    | Arrow functions instead of `function` declarations                                                             |
-| `no-unused-vars`                                                                                         | Unused variables; in TypeScript, the TypeScript-aware version, which ignores parameter names of function types |
-| `@typescript-eslint/no-explicit-any`                                                                     | A warning on each `any`                                                                                        |
-| `sonarjs/no-small-switch`, `sonarjs/no-nested-template-literals`, `sonarjs/prefer-single-boolean-return` | Simpler control flow                                                                                           |
+| Rule                                                                                                     | What it asks for                                                                                                                                            |
+| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `prefer-arrow/prefer-arrow-functions`                                                                    | Arrow functions instead of `function` declarations, except a function that uses `this` or reads its own `arguments`, which an arrow function cannot replace |
+| `no-unused-vars`                                                                                         | Unused variables; in TypeScript, the TypeScript-aware version, which ignores parameter names of function types                                              |
+| `@typescript-eslint/no-explicit-any`                                                                     | A warning on each `any`                                                                                                                                     |
+| `sonarjs/no-small-switch`, `sonarjs/no-nested-template-literals`, `sonarjs/prefer-single-boolean-return` | Simpler control flow                                                                                                                                        |
 
 `no-undef` is off: browser and framework globals would otherwise be reported everywhere, and TypeScript already checks undefined names.
 
