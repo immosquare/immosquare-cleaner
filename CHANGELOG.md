@@ -1,3 +1,17 @@
+## [1.3.8] - 2026-12-26
+
+### Fixed
+- ERB: a tag is left as is when its rewrite would lose or change something: attributes built by ERB (`<div <%= attrs %>>`), tag names built by ERB, character references (`&amp;`), comments, blocks, or any result that is not valid Ruby
+- ERB: backslashes, quotes and `#{` found in HTML attributes are escaped in the generated Ruby strings
+- ERB: a braced hash passed as a positional argument (the URL options of `link_to`) no longer merges into the keyword arguments when consecutive calls are aligned
+- RuboCop `AlignRoutes` no longer erases `**opts`, `InlineMultilineCalls` heredoc bodies, nor `KwargPriorityOrder` comments; `KwargPriorityOrder` leaves hashes with a double splat untouched
+- RuboCop `CommentNormalization` keeps `## #{x}`, and `FontAwesomeNormalization` keeps the quotes and escapes of the string it corrects
+- JavaScript: the closing lines of commented-out code (`// }`, `// ])`) are no longer dropped
+- Markdown: a fence nested in a longer fence no longer closes it, and a table inside a list item keeps its indentation
+- `--hook`: always exits with 0 and writes only to stderr, including when bun is missing
+- `-p`: the temporary copy is deleted once the file is cleaned
+- a gemspec that declares only a Ruby major (`>= 3`) is accepted
+
 ## [1.3.7] - 2026-12-22
 
 ### Changed
