@@ -15,12 +15,12 @@ immosquare-cleaner formats `.md` and `.md.erb` files with its own Markdown forma
 
 Each rule targets one construct and guarantees one behaviour:
 
-| Rule               | Behaviour                                                                                                                                                                                                          |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Tables             | Every cell is padded to the width of its column and separator rows are filled with dashes. An empty cell keeps its column rather than being dropped, which would file the following values under the wrong header. |
-| Lists              | A blank line is inserted after the last item of a list. A marker (`*`, `+`, `-`) only opens a list when a space follows it, so a `---` thematic break or a line opening on `*emphasis*` is left alone.             |
-| Fenced code blocks | Emitted verbatim. A block only closes on a fence of the same character, at least as long as the one that opened it and with no language tag, so a fence shown inside it does not end it early.                     |
-| YAML frontmatter   | Emitted verbatim: a `---` first line followed by a matching closing `---` is YAML, not markdown. Only its leading blank lines are dropped, since they are never meaningful there.                                  |
+| Rule               | Behaviour                                                                                                                                                                                                                                                                                     |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tables             | Every cell is padded to the width of its column and separator rows are filled with dashes (with spaces when the separator carries an alignment colon, such as `:--`). An empty cell keeps its column rather than being dropped, which would file the following values under the wrong header. |
+| Lists              | A blank line is inserted after the last item of a list. A marker (`*`, `+`, `-`) only opens a list when a space follows it, so a `---` thematic break or a line opening on `*emphasis*` is left alone.                                                                                        |
+| Fenced code blocks | Emitted verbatim. A block only closes on a fence of the same character, at least as long as the one that opened it and with no language tag, so a fence shown inside it does not end it early.                                                                                                |
+| YAML frontmatter   | Emitted verbatim: a `---` first line followed by a matching closing `---` is YAML, not markdown. Only its leading blank lines are dropped, since they are never meaningful there.                                                                                                             |
 
 ## Markdown tables padded to their column widths
 

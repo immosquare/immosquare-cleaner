@@ -89,7 +89,7 @@ On top of the stock cops, immosquare-cleaner ships its own cops:
 
 The custom linters leave a tag as written when the rewrite would lose or change something: attributes or tag names built by ERB (`<div <%= attrs %>>`), character references such as `&amp;`, comments, blocks, or a result that would not be valid Ruby.
 
-JavaScript templates (`.js.erb`, `.ts.erb`, `.jsx.erb`, `.tsx.erb`, `.mjs.erb`, `.cjs.erb`, `.coffee.erb`) go through erb_lint with a JavaScript-specific configuration, which keeps the HTML-oriented linters away from the JavaScript around the tags. Rails generator templates (`generators/**/templates/`) are never formatted: they hold raw ERB behind the target file's extension, which any formatter would mangle.
+JavaScript templates (`.js.erb`, `.ts.erb`, `.jsx.erb`, `.tsx.erb`, `.mjs.erb`, `.cjs.erb`, `.coffee.erb`) go through erb_lint with a JavaScript-specific configuration, which keeps the HTML-oriented linters away from the JavaScript around the tags, then through ESLint, except `.coffee.erb` (see [JavaScript](javascript.md)). Rails generator templates (`generators/**/templates/`) are never formatted: they hold raw ERB behind the target file's extension, which any formatter would mangle.
 
 ## Rails translation files: immosquare-yaml
 
