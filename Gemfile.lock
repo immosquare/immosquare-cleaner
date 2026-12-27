@@ -59,7 +59,7 @@ GEM
     i18n (1.15.2)
       concurrent-ruby (~> 1.0)
     immosquare-extensions (0.2.1)
-    immosquare-yaml (1.0.5)
+    immosquare-yaml (1.0.6)
       immosquare-extensions (~> 0, >= 0.1.18)
     json (3.3.2)
     language_server-protocol (3.17.0.6)
